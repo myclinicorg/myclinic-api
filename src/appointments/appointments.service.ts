@@ -164,8 +164,22 @@ export class AppointmentsService {
     });
   }
 
-  markNoShow(id: string) {
-    return this.transition(id, OPEN, { status: 'NO_SHOW' });
+  async markNoShow(id: string) {
+    const now = new Date();
+    const { count } = await this.prisma.appointment.updateMany({
+      where: {
+        id,
+        clinicId: this.clinicContext.requireClinicId(),
+        status: { in: OPEN },
+        startsAt: { lte: now },
+      },
+      data: { status: 'NO_SHOW' },
+    });
+    const appointment = await this.findOne(id);
+    if (count === 0) {
+      throw notAllowedNow(appointment, now);
+    }
+    return appointment;
   }
 
   complete(id: string, { paymentMethod }: CompleteAppointmentDto) {
@@ -174,12 +188,11 @@ export class AppointmentsService {
 
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.appointment.updateMany({
-        where: { id, clinicId, status: { in: OPEN } },
+        where: { id, clinicId, status: { in: OPEN }, startsAt: { lte: now } },
         data: { status: 'COMPLETED', completedAt: now },
       });
       if (count === 0) {
-        await this.findOne(id);
-        throw invalidTransition();
+        throw notAllowedNow(await this.findOne(id), now);
       }
       const appointment = await tx.appointment.findUniqueOrThrow({
         where: { id },
@@ -283,6 +296,18 @@ async function assertBusinessHours(
 
 function addMinutes(date: Date, minutes: number) {
   return new Date(date.getTime() + minutes * 60_000);
+}
+
+function notAllowedNow(
+  { status, startsAt }: { status: AppointmentStatus; startsAt: Date },
+  now: Date,
+) {
+  if (OPEN.includes(status) && startsAt > now) {
+    return new ConflictException('O atendimento ainda não começou', {
+      errorCode: 'NOT_STARTED',
+    });
+  }
+  return invalidTransition();
 }
 
 function invalidTransition() {

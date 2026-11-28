@@ -36,6 +36,23 @@ describe('Appointments (e2e)', () => {
       .send({ patientId, serviceId, startsAt });
   }
 
+  async function moveTo(id: string, startsAt: Date) {
+    const { endsAt, startsAt: current } =
+      await prisma.appointment.findUniqueOrThrow({ where: { id } });
+    await prisma.appointment.update({
+      where: { id },
+      data: {
+        startsAt,
+        endsAt: new Date(
+          startsAt.getTime() + endsAt.getTime() - current.getTime(),
+        ),
+      },
+    });
+  }
+
+  const hoursAgo = (hours: number) =>
+    new Date(Date.now() - hours * 60 * 60_000);
+
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PasswordHasher)
@@ -185,6 +202,7 @@ describe('Appointments (e2e)', () => {
 
   it('completes and records the income', async () => {
     const { body } = await schedule('2030-12-07T09:00:00-03:00').expect(201);
+    await moveTo(body.id, hoursAgo(3));
     await http()
       .patch(`/services/${serviceId}`)
       .set('Cookie', cookie)
@@ -220,6 +238,7 @@ describe('Appointments (e2e)', () => {
 
   it('completes without payment as a pending income', async () => {
     const { body } = await schedule('2030-12-08T09:00:00-03:00').expect(201);
+    await moveTo(body.id, hoursAgo(5));
     const res = await http()
       .post(`/appointments/${body.id}/complete`)
       .set('Cookie', cookie)
@@ -241,12 +260,30 @@ describe('Appointments (e2e)', () => {
 
   it('marks a no-show and frees the time', async () => {
     const { body } = await schedule('2030-12-09T09:00:00-03:00').expect(201);
+    await moveTo(body.id, new Date(Date.now() - 60_000));
+    const soon = new Date(Date.now() + 10 * 60_000).toISOString();
+    await schedule(soon).expect(409);
     await http()
       .post(`/appointments/${body.id}/no-show`)
       .set('Cookie', cookie)
       .expect(200)
       .expect((res) => expect(res.body.status).toBe('NO_SHOW'));
-    await schedule('2030-12-09T09:00:00-03:00').expect(201);
+    await schedule(soon).expect(201);
+  });
+
+  it('refuses to complete or mark a no-show before the start', async () => {
+    const { body } = await schedule('2030-12-12T09:00:00-03:00').expect(201);
+    for (const action of ['complete', 'no-show']) {
+      const res = await http()
+        .post(`/appointments/${body.id}/${action}`)
+        .set('Cookie', cookie)
+        .send({})
+        .expect(409);
+      expect(res.body.errorCode).toBe('NOT_STARTED');
+    }
+    expect(
+      await prisma.transaction.count({ where: { appointmentId: body.id } }),
+    ).toBe(0);
   });
 
   it('refuses times in the past', async () => {

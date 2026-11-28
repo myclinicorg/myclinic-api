@@ -168,6 +168,11 @@ describe('Transactions (e2e)', () => {
         startsAt: '2030-12-01T10:00:00-03:00',
       })
       .expect(201);
+    const startsAt = new Date(Date.now() - 2 * 60 * 60_000);
+    await app.get(PrismaService).appointment.update({
+      where: { id: appointment.body.id },
+      data: { startsAt, endsAt: new Date(startsAt.getTime() + 50 * 60_000) },
+    });
     const done = await http()
       .post(`/appointments/${appointment.body.id}/complete`)
       .set('Cookie', cookie)
