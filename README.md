@@ -55,6 +55,7 @@ A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em
 | `MAIL_FROM` | Remetente dos e-mails |
 | `SMTP_URL` | Opcional. Sem ela, os e-mails são apenas impressos no log da aplicação |
 | `PORT` | Opcional. Porta HTTP (padrão `3000`) |
+| `PROXY_SECRET` | Opcional. Segredo compartilhado com o app web: quando o cabeçalho `X-Proxy-Secret` confere, o limite de requisições usa o IP do usuário vindo em `X-Forwarded-For` (em produção todas as chamadas saem do servidor do app web) |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Credenciais da conta de demonstração criada por `npx prisma db seed` (apenas desenvolvimento) |
 
 ## Scripts
