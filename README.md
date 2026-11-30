@@ -58,6 +58,19 @@ A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em
 | `PROXY_SECRET` | Opcional. Segredo compartilhado com o app web: quando o cabeçalho `X-Proxy-Secret` confere, o limite de requisições usa o IP do usuário vindo em `X-Forwarded-For` (em produção todas as chamadas saem do servidor do app web) |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Credenciais da conta de demonstração criada por `npx prisma db seed` (apenas desenvolvimento) |
 
+## Deploy
+
+A API roda no [Render](https://render.com) (plano gratuito) com o banco no [Neon](https://neon.com); o app web fica na [Vercel](https://vercel.com).
+O `render.yaml` descreve o serviço (Blueprint): o build instala as dependências, gera o Prisma Client e compila; o start aplica as
+migrations (`prisma migrate deploy`) e sobe `dist/main`.
+
+1. No Neon, crie o projeto na região AWS US East (N. Virginia) e copie a connection string direta.
+2. No Render, crie um Blueprint a partir deste repositório e preencha `DATABASE_URL` (Neon) e `APP_URL` (URL do app web).
+3. Copie o valor gerado de `PROXY_SECRET` para a variável de mesmo nome do app web.
+
+No plano gratuito o serviço hiberna após 15 minutos sem acesso (a primeira requisição demora cerca de 1 minuto) e o envio por SMTP é
+bloqueado, então os e-mails ficam apenas no log.
+
 ## Scripts
 
 | Comando | Descrição |
