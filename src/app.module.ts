@@ -8,16 +8,12 @@ import {
   MailModule,
   SmtpTransport,
 } from '@nestjs/mail';
-import {
-  ThrottlerGuard,
-  ThrottlerModule,
-  minutes,
-  normalizeIp,
-} from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule, minutes } from '@nestjs/throttler';
 import { join } from 'node:path';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { accountEmail } from './auth/account-email.js';
+import { clientIp } from './common/client-ip.js';
 import { validationExceptionFactory } from './common/validation/validation-messages.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -31,16 +27,20 @@ import { TransactionsModule } from './transactions/transactions.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([
-      { name: 'default', ttl: minutes(1), limit: 100 },
-      {
-        name: 'account',
-        ttl: minutes(15),
-        limit: 5,
-        skipIf: (context) => !accountEmail(context.switchToHttp().getRequest()),
-        getTracker: (req) => `${accountEmail(req)}|${normalizeIp(req.ip)}`,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        { name: 'default', ttl: minutes(1), limit: 100 },
+        {
+          name: 'account',
+          ttl: minutes(15),
+          limit: 5,
+          skipIf: (context) =>
+            !accountEmail(context.switchToHttp().getRequest()),
+          getTracker: (req) => `${accountEmail(req)}|${clientIp(req)}`,
+        },
+      ],
+      getTracker: (req) => clientIp(req),
+    }),
     MailModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
