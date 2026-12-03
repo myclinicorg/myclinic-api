@@ -41,7 +41,7 @@ npx prisma db seed
 npm run start:dev
 ```
 
-O seed cria uma **conta de demonstração** já com clínica, pacientes e serviços. O e-mail e a senha ficam em `DEMO_EMAIL` e `DEMO_PASSWORD` no `.env`. O seed pode ser executado várias vezes sem duplicar dados.
+O seed cria uma **conta de demonstração** já com clínica, pacientes e serviços. O e-mail e a senha ficam em `DEMO_EMAIL` e `DEMO_PASSWORD` no `.env` (por padrão, `demo@myclinic.local` e `myclinic-demo-2026`; valem só no ambiente local). O seed pode ser executado várias vezes sem duplicar dados.
 
 A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em **`http://localhost:3000/docs`** (JSON em `/docs-json`).
 
@@ -53,12 +53,17 @@ A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em
 | `DATABASE_URL` | URL de conexão usada pelo Prisma |
 | `APP_URL` | URL pública do app web ([MyClinic Web](https://github.com/myclinicorg/myclinic-web), por padrão `http://localhost:3001`); os links de e-mail apontam para páginas dele (ex.: `/redefinir-senha`) |
 | `MAIL_FROM` | Remetente dos e-mails |
-| `SMTP_URL` | Opcional. Sem ela, os e-mails são apenas impressos no log da aplicação |
+| `SMTP_URL` | Opcional. Sem ela, os e-mails são apenas impressos no log da aplicação (em produção, sem o conteúdo) |
 | `PORT` | Opcional. Porta HTTP (padrão `3000`) |
 | `PROXY_SECRET` | Opcional. Segredo compartilhado com o app web: quando o cabeçalho `X-Proxy-Secret` confere, o limite de requisições usa o IP do usuário vindo em `X-Forwarded-For` (em produção todas as chamadas saem do servidor do app web) |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Credenciais da conta de demonstração criada por `npx prisma db seed` (apenas desenvolvimento) |
 
 ## Deploy
+
+- **API:** https://myclinic-api-wivy.onrender.com (Swagger em [`/docs`](https://myclinic-api-wivy.onrender.com/docs))
+- **App web:** https://myclinic-web.vercel.app ([repositório](https://github.com/myclinicorg/myclinic-web))
+
+O navegador acessa só o app web; o servidor do Next.js chama a API pela variável `API_URL`.
 
 A API roda no [Render](https://render.com) (plano gratuito) com o banco no [Neon](https://neon.com); o app web fica na [Vercel](https://vercel.com).
 O `render.yaml` descreve o serviço (Blueprint): o build instala as dependências, gera o Prisma Client e compila; o start aplica as
@@ -69,7 +74,7 @@ migrations (`prisma migrate deploy`) e sobe `dist/main`.
 3. Copie o valor gerado de `PROXY_SECRET` para a variável de mesmo nome do app web.
 
 No plano gratuito o serviço hiberna após 15 minutos sem acesso (a primeira requisição demora cerca de 1 minuto) e o envio por SMTP é
-bloqueado, então os e-mails ficam apenas no log.
+bloqueado, então os e-mails não são entregues: o log registra só o destinatário e o assunto.
 
 ## Scripts
 

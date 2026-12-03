@@ -48,7 +48,9 @@ import { TransactionsModule } from './transactions/transactions.module.js';
         return {
           transport: smtpUrl
             ? new SmtpTransport({ url: smtpUrl })
-            : new LogMailTransport(),
+            : new LogMailTransport({
+                body: config.get<string>('NODE_ENV') !== 'production',
+              }),
           templates: new FileTemplateEngine({
             dir: join(import.meta.dirname, 'mail/templates'),
           }),
