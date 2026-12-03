@@ -72,6 +72,16 @@ describe('Patients (e2e)', () => {
     patientId = res.body.id;
   });
 
+  it('does not apply the account limit to patients with an email', async () => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await request(app.getHttpServer())
+        .patch(`/patients/${patientId}`)
+        .set('Cookie', cookie)
+        .send({ email: 'maria@example.com' })
+        .expect(200);
+    }
+  });
+
   it('rejects an invalid patient and a duplicate CPF', async () => {
     await request(app.getHttpServer())
       .post('/patients')

@@ -17,6 +17,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { PatientEntity, PatientPageEntity } from './entities/patient.entity.js';
 import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { FindPatientsDto } from './dto/find-patients.dto.js';
@@ -25,6 +26,7 @@ import { PatientsService } from './patients.service.js';
 
 @ApiTags('patients')
 @ApiCookieAuth()
+@SkipThrottle({ account: true })
 @Controller('patients')
 export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
