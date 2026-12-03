@@ -53,7 +53,7 @@ A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em
 | `DATABASE_URL` | URL de conexão usada pelo Prisma |
 | `APP_URL` | URL pública do app web ([MyClinic Web](https://github.com/myclinicorg/myclinic-web), por padrão `http://localhost:3001`); os links de e-mail apontam para páginas dele (ex.: `/redefinir-senha`) |
 | `MAIL_FROM` | Remetente dos e-mails |
-| `SMTP_URL` | Opcional. Sem ela, os e-mails são apenas impressos no log da aplicação |
+| `SMTP_URL` | Opcional. Sem ela, os e-mails são apenas impressos no log da aplicação (em produção, sem o conteúdo) |
 | `PORT` | Opcional. Porta HTTP (padrão `3000`) |
 | `PROXY_SECRET` | Opcional. Segredo compartilhado com o app web: quando o cabeçalho `X-Proxy-Secret` confere, o limite de requisições usa o IP do usuário vindo em `X-Forwarded-For` (em produção todas as chamadas saem do servidor do app web) |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Credenciais da conta de demonstração criada por `npx prisma db seed` (apenas desenvolvimento) |
@@ -69,7 +69,7 @@ migrations (`prisma migrate deploy`) e sobe `dist/main`.
 3. Copie o valor gerado de `PROXY_SECRET` para a variável de mesmo nome do app web.
 
 No plano gratuito o serviço hiberna após 15 minutos sem acesso (a primeira requisição demora cerca de 1 minuto) e o envio por SMTP é
-bloqueado, então os e-mails ficam apenas no log.
+bloqueado, então os e-mails não são entregues: o log registra só o destinatário e o assunto.
 
 ## Scripts
 
