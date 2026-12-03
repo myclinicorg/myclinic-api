@@ -41,7 +41,7 @@ npx prisma db seed
 npm run start:dev
 ```
 
-O seed cria uma **conta de demonstração** já com clínica, pacientes e serviços. O e-mail e a senha ficam em `DEMO_EMAIL` e `DEMO_PASSWORD` no `.env`. O seed pode ser executado várias vezes sem duplicar dados.
+O seed cria uma **conta de demonstração** já com clínica, pacientes e serviços. O e-mail e a senha ficam em `DEMO_EMAIL` e `DEMO_PASSWORD` no `.env` (por padrão, `demo@myclinic.local` e `myclinic-demo-2026`; valem só no ambiente local). O seed pode ser executado várias vezes sem duplicar dados.
 
 A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em **`http://localhost:3000/docs`** (JSON em `/docs-json`).
 
@@ -59,6 +59,11 @@ A API sobe em `http://localhost:3000` e a documentação interativa (Swagger) em
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Credenciais da conta de demonstração criada por `npx prisma db seed` (apenas desenvolvimento) |
 
 ## Deploy
+
+- **API:** https://myclinic-api-wivy.onrender.com (Swagger em [`/docs`](https://myclinic-api-wivy.onrender.com/docs))
+- **App web:** https://myclinic-web.vercel.app ([repositório](https://github.com/myclinicorg/myclinic-web))
+
+O navegador acessa só o app web; o servidor do Next.js chama a API pela variável `API_URL`.
 
 A API roda no [Render](https://render.com) (plano gratuito) com o banco no [Neon](https://neon.com); o app web fica na [Vercel](https://vercel.com).
 O `render.yaml` descreve o serviço (Blueprint): o build instala as dependências, gera o Prisma Client e compila; o start aplica as
